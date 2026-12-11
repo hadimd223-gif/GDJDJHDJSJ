@@ -1,0 +1,340 @@
+--- a/main.py
++++ b/main.py
+@@ -52,11 +52,11 @@
+ import httpx
+ from protobuf_decoder.protobuf_decoder import Parser
+ 
+-import ZXFF_pb2
+-import ZXTeam_pb2
+-import thunderFF_pb2
+-import reqClan_pb2
+-import infoClan_pb2
++import zx_ff_pb2
++import zx_team_pb2
++import thunder_ff_pb2
++import req_clan_pb2
++import info_clan_pb2
+ from message_ids import MESSAGE_ID_TO_NAME
+ import zx_reg as fast_creator
+ # ==================== CONFIGURATION ====================
+@@ -967,7 +967,7 @@
+ async def start_game_battle_royale(region: str, client_version: str, writer: asyncio.StreamWriter, key: bytes, iv: bytes):
+     packet = bytes.fromhex(BR_HEX)
+     try:
+-        proto = ZXFF_pb2.StartMatch()
++        proto = zx_ff_pb2.StartMatch()
+         proto.ParseFromString(packet)
+         if hasattr(proto, "main") and hasattr(proto.main, "region_list") and len(proto.main.region_list) > 0:
+             proto.main.region_list[0].region = region
+@@ -2940,7 +2940,7 @@
+ 
+     if clan_id:
+         try:
+-            import infoClan_pb2
++            import info_clan_pb2
+             tmp_s = requests.Session()
+             _rel, _cv, _su, _gop, _av = _mini_check_version(region)
+             for a in existing_accs:
+@@ -2960,7 +2960,7 @@
+                         jm = re.search(rb"eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+", mr.content or b"")
+                         if jm:
+                             jwt_t = jm.group(0).decode("utf-8", "ignore")
+-                            g_req = infoClan_pb2.GuildReq()
++                            g_req = info_clan_pb2.GuildReq()
+                             g_req.guildId = int(clan_id)
+                             g_req.garena = 1
+                             g_enc = AES.new(AES_KEY, AES.MODE_CBC, AES_IV).encrypt(pad(g_req.SerializeToString(), AES.block_size))
+@@ -2974,7 +2974,7 @@
+                                     for off in (0, 64, 32, 16, 8, 4):
+                                         if off >= len(gr.content): continue
+                                         try:
+-                                            g_resp = infoClan_pb2.GuildInfoResponse()
++                                            g_resp = info_clan_pb2.GuildInfoResponse()
+                                             g_resp.ParseFromString(gr.content[off:])
+                                             if g_resp.guildInfo.clanId and g_resp.guildInfo.region:
+                                                 region = str(g_resp.guildInfo.region).strip().upper()
+--- a/br_engine.py
++++ b/br_engine.py
+@@ -37,12 +37,12 @@
+     CMD_GIN_CHECK_INFO,
+     MSG_KEY_GIN_CHECK,
+ )
+-import ZXTeam_pb2 as ZX_X
+-import ZXFF_pb2 as ZX_X2
+-import thunderFF_pb2
++import zx_team_pb2 as ZX_X
++import zx_ff_pb2 as ZX_X2
++import thunder_ff_pb2
+ 
+ try:
+-    import reqClan_pb2
++    import req_clan_pb2
+     _CLAN_PB_AVAILABLE = True
+ except Exception:
+     _CLAN_PB_AVAILABLE = False
+@@ -1982,7 +1982,7 @@
+         if len(c) < 40: return None
+         for off in [0, 64] + list(range(128)):
+             try:
+-                m = thunderFF_pb2.MajorLoginRes(); m.ParseFromString(c[off:])
++                m = thunder_ff_pb2.MajorLoginRes(); m.ParseFromString(c[off:])
+                 if _check_majorlogin_ban(m, c):
+                     return "BANNED"
+                 if m.region and m.token: return m
+@@ -2010,7 +2010,7 @@
+         r = await client.post(url, headers=hdrs, data=data)
+         if r.status_code != 200: return None
+         c = r.content
+-        rp = thunderFF_pb2.GetLoginDataRes()
++        rp = thunder_ff_pb2.GetLoginDataRes()
+         ok = False
+         try:
+             rp.ParseFromString(c)
+@@ -2019,7 +2019,7 @@
+         if not ok:
+             for off in range(min(128, len(c))):
+                 try:
+-                    cand = thunderFF_pb2.GetLoginDataRes(); cand.ParseFromString(c[off:])
++                    cand = thunder_ff_pb2.GetLoginDataRes(); cand.ParseFromString(c[off:])
+                     if cand.functional_addrs or cand.informational_addrs:
+                         rp = cand; break
+                 except Exception: continue
+--- a/runner.py
++++ b/runner.py
+@@ -201,7 +201,7 @@
+             if not jm:
+                 continue
+             jwt_t = jm.group(0).decode("utf-8", "ignore")
+-            req = m.infoClan_pb2.GuildReq()
++            req = m.info_clan_pb2.GuildReq()
+             req.guildId = int(guild)
+             req.garena = 1
+             enc = m.AES.new(m.AES_KEY, m.AES.MODE_CBC, m.AES_IV).encrypt(m.pad(req.SerializeToString(), m.AES.block_size))
+@@ -216,7 +216,7 @@
+                     if off >= len(gr.content):
+                         continue
+                     try:
+-                        r = m.infoClan_pb2.GuildInfoResponse()
++                        r = m.info_clan_pb2.GuildInfoResponse()
+                         r.ParseFromString(gr.content[off:])
+                         g = r.guildInfo
+                         if g.clanId and g.clanName:
+@@ -363,7 +363,7 @@
+ 
+ def _purge():
+     for m in ("main", "br_engine", "tricks", "homor_rudp", "message_ids", "zx_reg",
+-              "ZXFF_pb2", "ZXTeam_pb2", "thunderFF_pb2", "reqClan_pb2", "infoClan_pb2", "jwt_token_manager"):
++              "zx_ff_pb2", "zx_team_pb2", "thunder_ff_pb2", "req_clan_pb2", "info_clan_pb2", "jwt_token_manager"):
+         sys.modules.pop(m, None)
+ 
+ 
+--- a/infoClan_pb2.py
++++ b/infoClan_pb2.py
+@@ -1,46 +1,2 @@
+-# -*- coding: utf-8 -*-
+-# Generated by the protocol buffer compiler.  DO NOT EDIT!
+-# NO CHECKED-IN PROTOBUF GENCODE
+-# source: infoClan.proto
+-# Protobuf Python Version: 7.35.1
+-"""Generated protocol buffer code."""
+-from google.protobuf import descriptor as _descriptor
+-from google.protobuf import descriptor_pool as _descriptor_pool
+-from google.protobuf import runtime_version as _runtime_version
+-from google.protobuf import symbol_database as _symbol_database
+-from google.protobuf.internal import builder as _builder
+-_runtime_version.ValidateProtobufRuntimeVersion(
+-    _runtime_version.Domain.PUBLIC,
+-    7,
+-    35,
+-    1,
+-    '',
+-    'infoClan.proto'
+-)
+-# @@protoc_insertion_point(imports)
+-
+-_sym_db = _symbol_database.Default()
+-
+-
+-
+-
+-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0einfoClan.proto\"+\n\x08GuildReq\x12\x0f\n\x07guildId\x18\x01 \x01(\x03\x12\x0e\n\x06garena\x18\x02 \x01(\x05\"\xbf\x02\n\tGuildInfo\x12\x0e\n\x06\x63lanId\x18\x01 \x01(\x04\x12\x10\n\x08\x63lanName\x18\x02 \x01(\t\x12\x12\n\ncaptainUid\x18\x04 \x01(\x04\x12\x11\n\tclanLevel\x18\x05 \x01(\r\x12\x10\n\x08\x63\x61pacity\x18\x06 \x01(\r\x12\x11\n\tmemberNum\x18\x07 \x01(\r\x12\x16\n\x0e\x61pprovalMethod\x18\t \x01(\r\x12\x13\n\x0b\x64\x65scription\x18\x0b \x01(\t\x12\x0e\n\x06slogan\x18\x0c \x01(\t\x12\x0e\n\x06region\x18\r \x01(\t\x12\r\n\x05\x62\x61\x64ge\x18\x14 \x01(\r\x12\x13\n\x0bhonorPoints\x18\' \x01(\r\x12\x12\n\nlastActive\x18( \x01(\r\x12\x10\n\x08\x63reateAt\x18, \x01(\r\x12\x15\n\rtotalActivity\x18$ \x01(\r\x12\x16\n\x0eweeklyActivity\x18% \x01(\r\"\xef\x01\n\x0fMemberBasicInfo\x12\x0b\n\x03uid\x18\x01 \x01(\x04\x12\x13\n\x0b\x61\x63\x63ountType\x18\x02 \x01(\r\x12\x10\n\x08nickname\x18\x03 \x01(\t\x12\x0e\n\x06region\x18\x05 \x01(\t\x12\r\n\x05level\x18\x06 \x01(\r\x12\x0b\n\x03\x65xp\x18\x07 \x01(\r\x12\x0c\n\x04rank\x18\x0e \x01(\r\x12\x12\n\nrankPoints\x18\x0f \x01(\r\x12\r\n\x05liked\x18\x15 \x01(\r\x12\x13\n\x0blastLoginAt\x18\x18 \x01(\x03\x12\x0e\n\x06\x63sRank\x18\x1e \x01(\r\x12\x14\n\x0c\x63sRankPoints\x18\x1f \x01(\r\x12\x10\n\x08seasonId\x18\x14 \x01(\r\"\xa7\x01\n\x0bMemberEntry\x12#\n\tbasicInfo\x18\x01 \x01(\x0b\x32\x10.MemberBasicInfo\x12\x0e\n\x06\x63lanId\x18\x03 \x01(\r\x12\x0c\n\x04role\x18\x04 \x01(\r\x12\x10\n\x08joinTime\x18\x05 \x01(\r\x12\x16\n\x0eweeklyActivity\x18\n \x01(\r\x12\x15\n\rtotalActivity\x18\x0b \x01(\r\x12\x14\n\x0c\x63ontribution\x18\r \x01(\r\"K\n\x0b\x41\x63tivityLog\x12\x0b\n\x03uid\x18\x01 \x01(\x04\x12\x0e\n\x06points\x18\x02 \x01(\r\x12\x0c\n\x04type\x18\x03 \x01(\r\x12\x11\n\ttimestamp\x18\x04 \x01(\r\"\x8b\x01\n\x11GuildInfoResponse\x12\x1d\n\tguildInfo\x18\x01 \x01(\x0b\x32\n.GuildInfo\x12\x1d\n\x07members\x18\x02 \x03(\x0b\x32\x0c.MemberEntry\x12\"\n\x0c\x61\x63tivityLogs\x18\x03 \x03(\x0b\x32\x0c.ActivityLog\x12\x14\n\x0cnextRewardAt\x18\x04 \x01(\rb\x06proto3')
+-
+-_globals = globals()
+-_builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
+-_builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'infoClan_pb2', _globals)
+-if not _descriptor._USE_C_DESCRIPTORS:
+-  DESCRIPTOR._loaded_options = None
+-  _globals['_GUILDREQ']._serialized_start=18
+-  _globals['_GUILDREQ']._serialized_end=61
+-  _globals['_GUILDINFO']._serialized_start=64
+-  _globals['_GUILDINFO']._serialized_end=383
+-  _globals['_MEMBERBASICINFO']._serialized_start=386
+-  _globals['_MEMBERBASICINFO']._serialized_end=625
+-  _globals['_MEMBERENTRY']._serialized_start=628
+-  _globals['_MEMBERENTRY']._serialized_end=795
+-  _globals['_ACTIVITYLOG']._serialized_start=797
+-  _globals['_ACTIVITYLOG']._serialized_end=872
+-  _globals['_GUILDINFORESPONSE']._serialized_start=875
+-  _globals['_GUILDINFORESPONSE']._serialized_end=1014
+-# @@protoc_insertion_point(module_scope)
++"""Backward-compatible import alias; use info_clan_pb2."""
++from info_clan_pb2 import *
+--- a/reqClan_pb2.py
++++ b/reqClan_pb2.py
+@@ -1,36 +1,2 @@
+-# -*- coding: utf-8 -*-
+-# Generated by the protocol buffer compiler.  DO NOT EDIT!
+-# NO CHECKED-IN PROTOBUF GENCODE
+-# source: reqClan.proto
+-# Protobuf Python Version: 6.30.0
+-"""Generated protocol buffer code."""
+-from google.protobuf import descriptor as _descriptor
+-from google.protobuf import descriptor_pool as _descriptor_pool
+-from google.protobuf import runtime_version as _runtime_version
+-from google.protobuf import symbol_database as _symbol_database
+-from google.protobuf.internal import builder as _builder
+-_runtime_version.ValidateProtobufRuntimeVersion(
+-    _runtime_version.Domain.PUBLIC,
+-    6,
+-    30,
+-    0,
+-    '',
+-    'reqClan.proto'
+-)
+-# @@protoc_insertion_point(imports)
+-
+-_sym_db = _symbol_database.Default()
+-
+-
+-
+-
+-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\rreqClan.proto\"\x1c\n\tMyMessage\x12\x0f\n\x07\x66ield_1\x18\x01 \x01(\x03\x62\x06proto3')
+-
+-_globals = globals()
+-_builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
+-_builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'reqClan_pb2', _globals)
+-if not _descriptor._USE_C_DESCRIPTORS:
+-  DESCRIPTOR._loaded_options = None
+-  _globals['_MYMESSAGE']._serialized_start=17
+-  _globals['_MYMESSAGE']._serialized_end=45
+-# @@protoc_insertion_point(module_scope)
++"""Backward-compatible import alias; use req_clan_pb2."""
++from req_clan_pb2 import *
+--- a/thunderFF_pb2.py
++++ b/thunderFF_pb2.py
+@@ -1,49 +1,2 @@
+-# -*- coding: utf-8 -*-
+-"""ZX24 — thunderFF_pb2 Protocol Buffer Module (auto-generated)."""
+-from google.protobuf import descriptor as _descriptor
+-from google.protobuf import descriptor_pool as _descriptor_pool
+-from google.protobuf import runtime_version as _runtime_version
+-from google.protobuf import symbol_database as _symbol_database
+-from google.protobuf.internal import builder as _builder
+-try:
+-    _runtime_version.ValidateProtobufRuntimeVersion(
+-        _runtime_version.Domain.PUBLIC,
+-        7,
+-        35,
+-        1,
+-        '',
+-        'thunderFF.proto'
+-    )
+-except Exception:
+-    pass
+-# @@protoc_insertion_point(imports)
+-
+-_sym_db = _symbol_database.Default()
+-
+-
+-
+-
+-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fthunderFF.proto\"\x87\x0b\n\rMajorLoginReq\x12\x12\n\nevent_time\x18\x03 \x01(\t\x12\x11\n\tgame_name\x18\x04 \x01(\t\x12\x13\n\x0bplatform_id\x18\x05 \x01(\x05\x12\x16\n\x0e\x63lient_version\x18\x07 \x01(\t\x12\x17\n\x0fsystem_software\x18\x08 \x01(\t\x12\x17\n\x0fsystem_hardware\x18\t \x01(\t\x12\x18\n\x10telecom_operator\x18\n \x01(\t\x12\x14\n\x0cnetwork_type\x18\x0b \x01(\t\x12\x14\n\x0cscreen_width\x18\x0c \x01(\r\x12\x15\n\rscreen_height\x18\r \x01(\r\x12\x12\n\nscreen_dpi\x18\x0e \x01(\t\x12\x19\n\x11processor_details\x18\x0f \x01(\t\x12\x0e\n\x06memory\x18\x10 \x01(\r\x12\x14\n\x0cgpu_renderer\x18\x11 \x01(\t\x12\x13\n\x0bgpu_version\x18\x12 \x01(\t\x12\x18\n\x10unique_device_id\x18\x13 \x01(\t\x12\x11\n\tclient_ip\x18\x14 \x01(\t\x12\x10\n\x08language\x18\x15 \x01(\t\x12\x0f\n\x07open_id\x18\x16 \x01(\t\x12\x14\n\x0copen_id_type\x18\x17 \x01(\t\x12\x13\n\x0b\x64\x65vice_type\x18\x18 \x01(\t\x12\x31\n\x10memory_available\x18\x19 \x01(\x0b\x32\x17.MajorLoginGameSecurity\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x1d \x01(\t\x12\x17\n\x0fplatform_sdk_id\x18\x1e \x01(\x05\x12\x1a\n\x12network_operator_a\x18) \x01(\t\x12\x16\n\x0enetwork_type_a\x18* \x01(\t\x12\x1c\n\x14\x63lient_using_version\x18\x39 \x01(\t\x12\x1e\n\x16\x65xternal_storage_total\x18< \x01(\x05\x12\"\n\x1a\x65xternal_storage_available\x18= \x01(\x05\x12\x1e\n\x16internal_storage_total\x18> \x01(\x05\x12\"\n\x1ainternal_storage_available\x18? \x01(\x05\x12#\n\x1bgame_disk_storage_available\x18@ \x01(\x05\x12\x1f\n\x17game_disk_storage_total\x18\x41 \x01(\x05\x12%\n\x1d\x65xternal_sdcard_avail_storage\x18\x42 \x01(\x05\x12%\n\x1d\x65xternal_sdcard_total_storage\x18\x43 \x01(\x05\x12\x10\n\x08login_by\x18I \x01(\x05\x12\x14\n\x0clibrary_path\x18J \x01(\t\x12\x12\n\nreg_avatar\x18L \x01(\x05\x12\x15\n\rlibrary_token\x18M \x01(\t\x12\x14\n\x0c\x63hannel_type\x18N \x01(\x05\x12\x10\n\x08\x63pu_type\x18O \x01(\x05\x12\x18\n\x10\x63pu_architecture\x18Q \x01(\t\x12\x1b\n\x13\x63lient_version_code\x18S \x01(\t\x12\x14\n\x0cgraphics_api\x18V \x01(\t\x12\x1d\n\x15supported_astc_bitset\x18W \x01(\r\x12\x1a\n\x12login_open_id_type\x18X \x01(\x05\x12\x18\n\x10\x61nalytics_detail\x18Y \x01(\x0c\x12\x14\n\x0cloading_time\x18\\ \x01(\r\x12\x17\n\x0frelease_channel\x18] \x01(\t\x12\x12\n\nextra_info\x18^ \x01(\t\x12 \n\x18\x61ndroid_engine_init_flag\x18_ \x01(\r\x12\x0f\n\x07if_push\x18\x61 \x01(\x05\x12\x0e\n\x06is_vpn\x18\x62 \x01(\x05\x12\x1c\n\x14origin_platform_type\x18\x63 \x01(\t\x12\x1d\n\x15primary_platform_type\x18\x64 \x01(\t\"?\n\x16MajorLoginGameSecurity\x12\x0f\n\x07version\x18\x06 \x01(\x05\x12\x14\n\x0chidden_value\x18\x08 \x01(\x04\"\x82\x01\n\rMajorLoginRes\x12\x12\n\naccount_id\x18\x01 \x01(\x04\x12\x0e\n\x06region\x18\x02 \x01(\t\x12\r\n\x05token\x18\x08 \x01(\t\x12\x0b\n\x03url\x18\n \x01(\t\x12\x13\n\x0bserver_time\x18\x15 \x01(\x04\x12\x0e\n\x06\x61\x65s_ak\x18\x16 \x01(\x0c\x12\x0c\n\x04iv_i\x18\x17 \x01(\x0c\"Z\n\x0fGetLoginDataRes\x12\x10\n\x08nickname\x18\x04 \x01(\t\x12\x18\n\x10\x66unctional_addrs\x18\x0e \x01(\t\x12\x1b\n\x13informational_addrs\x18  \x01(\t\"\xe0\x01\n\nStartMatch\x12!\n\x04main\x18\x02 \x01(\x0b\x32\x13.StartMatch.nested1\x1a\xae\x01\n\x07nested1\x12\x30\n\x0bregion_list\x18\x07 \x03(\x0b\x32\x1b.StartMatch.nested1.nested2\x12\x33\n\x0e\x63lient_version\x18\x0c \x01(\x0b\x32\x1b.StartMatch.nested1.nested3\x1a\x19\n\x07nested2\x12\x0e\n\x06region\x18\x03 \x01(\t\x1a!\n\x07nested3\x12\x16\n\x0eremote_version\x18\x08 \x01(\tb\x06proto3')
+-
+-_globals = globals()
+-_builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
+-_builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'thunderFF_pb2', _globals)
+-if not _descriptor._USE_C_DESCRIPTORS:
+-  DESCRIPTOR._loaded_options = None
+-  _globals['_MAJORLOGINREQ']._serialized_start=20
+-  _globals['_MAJORLOGINREQ']._serialized_end=1435
+-  _globals['_MAJORLOGINGAMESECURITY']._serialized_start=1437
+-  _globals['_MAJORLOGINGAMESECURITY']._serialized_end=1500
+-  _globals['_MAJORLOGINRES']._serialized_start=1503
+-  _globals['_MAJORLOGINRES']._serialized_end=1633
+-  _globals['_GETLOGINDATARES']._serialized_start=1635
+-  _globals['_GETLOGINDATARES']._serialized_end=1725
+-  _globals['_STARTMATCH']._serialized_start=1728
+-  _globals['_STARTMATCH']._serialized_end=1952
+-  _globals['_STARTMATCH_NESTED1']._serialized_start=1778
+-  _globals['_STARTMATCH_NESTED1']._serialized_end=1952
+-  _globals['_STARTMATCH_NESTED1_NESTED2']._serialized_start=1892
+-  _globals['_STARTMATCH_NESTED1_NESTED2']._serialized_end=1917
+-  _globals['_STARTMATCH_NESTED1_NESTED3']._serialized_start=1919
+-  _globals['_STARTMATCH_NESTED1_NESTED3']._serialized_end=1952
+-# @@protoc_insertion_point(module_scope)
++"""Backward-compatible import alias; use thunder_ff_pb2."""
++from thunder_ff_pb2 import *
+--- a/ZXTeam_pb2.py
++++ b/ZXTeam_pb2.py
+@@ -1,53 +1,2 @@
+-# -*- coding: utf-8 -*-
+-# Generated by the protocol buffer compiler.  DO NOT EDIT!
+-# NO CHECKED-IN PROTOBUF GENCODE
+-# source: thunderFF.proto
+-# Protobuf Python Version: 7.35.1
+-"""Generated protocol buffer code."""
+-from google.protobuf import descriptor as _descriptor
+-from google.protobuf import descriptor_pool as _descriptor_pool
+-from google.protobuf import runtime_version as _runtime_version
+-from google.protobuf import symbol_database as _symbol_database
+-from google.protobuf.internal import builder as _builder
+-try:
+-    _runtime_version.ValidateProtobufRuntimeVersion(
+-        _runtime_version.Domain.PUBLIC,
+-        7,
+-        35,
+-        1,
+-        '',
+-        'thunderFF.proto'
+-    )
+-except Exception:
+-    pass
+-# @@protoc_insertion_point(imports)
+-
+-_sym_db = _symbol_database.Default()
+-
+-
+-
+-
+-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fthunderFF.proto\"\x87\x0b\n\rMajorLoginReq\x12\x12\n\nevent_time\x18\x03 \x01(\t\x12\x11\n\tgame_name\x18\x04 \x01(\t\x12\x13\n\x0bplatform_id\x18\x05 \x01(\x05\x12\x16\n\x0e\x63lient_version\x18\x07 \x01(\t\x12\x17\n\x0fsystem_software\x18\x08 \x01(\t\x12\x17\n\x0fsystem_hardware\x18\t \x01(\t\x12\x18\n\x10telecom_operator\x18\n \x01(\t\x12\x14\n\x0cnetwork_type\x18\x0b \x01(\t\x12\x14\n\x0cscreen_width\x18\x0c \x01(\r\x12\x15\n\rscreen_height\x18\r \x01(\r\x12\x12\n\nscreen_dpi\x18\x0e \x01(\t\x12\x19\n\x11processor_details\x18\x0f \x01(\t\x12\x0e\n\x06memory\x18\x10 \x01(\r\x12\x14\n\x0cgpu_renderer\x18\x11 \x01(\t\x12\x13\n\x0bgpu_version\x18\x12 \x01(\t\x12\x18\n\x10unique_device_id\x18\x13 \x01(\t\x12\x11\n\tclient_ip\x18\x14 \x01(\t\x12\x10\n\x08language\x18\x15 \x01(\t\x12\x0f\n\x07open_id\x18\x16 \x01(\t\x12\x14\n\x0copen_id_type\x18\x17 \x01(\t\x12\x13\n\x0b\x64\x65vice_type\x18\x18 \x01(\t\x12\x31\n\x10memory_available\x18\x19 \x01(\x0b\x32\x17.MajorLoginGameSecurity\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x1d \x01(\t\x12\x17\n\x0fplatform_sdk_id\x18\x1e \x01(\x05\x12\x1a\n\x12network_operator_a\x18) \x01(\t\x12\x16\n\x0enetwork_type_a\x18* \x01(\t\x12\x1c\n\x14\x63lient_using_version\x18\x39 \x01(\t\x12\x1e\n\x16\x65xternal_storage_total\x18< \x01(\x05\x12\"\n\x1a\x65xternal_storage_available\x18= \x01(\x05\x12\x1e\n\x16internal_storage_total\x18> \x01(\x05\x12\"\n\x1ainternal_storage_available\x18? \x01(\x05\x12#\n\x1bgame_disk_storage_available\x18@ \x01(\x05\x12\x1f\n\x17game_disk_storage_total\x18\x41 \x01(\x05\x12%\n\x1d\x65xternal_sdcard_avail_storage\x18\x42 \x01(\x05\x12%\n\x1d\x65xternal_sdcard_total_storage\x18\x43 \x01(\x05\x12\x10\n\x08login_by\x18I \x01(\x05\x12\x14\n\x0clibrary_path\x18J \x01(\t\x12\x12\n\nreg_avatar\x18L \x01(\x05\x12\x15\n\rlibrary_token\x18M \x01(\t\x12\x14\n\x0c\x63hannel_type\x18N \x01(\x05\x12\x10\n\x08\x63pu_type\x18O \x01(\x05\x12\x18\n\x10\x63pu_architecture\x18Q \x01(\t\x12\x1b\n\x13\x63lient_version_code\x18S \x01(\t\x12\x14\n\x0cgraphics_api\x18V \x01(\t\x12\x1d\n\x15supported_astc_bitset\x18W \x01(\r\x12\x1a\n\x12login_open_id_type\x18X \x01(\x05\x12\x18\n\x10\x61nalytics_detail\x18Y \x01(\x0c\x12\x14\n\x0cloading_time\x18\\ \x01(\r\x12\x17\n\x0frelease_channel\x18] \x01(\t\x12\x12\n\nextra_info\x18^ \x01(\t\x12 \n\x18\x61ndroid_engine_init_flag\x18_ \x01(\r\x12\x0f\n\x07if_push\x18\x61 \x01(\x05\x12\x0e\n\x06is_vpn\x18\x62 \x01(\x05\x12\x1c\n\x14origin_platform_type\x18\x63 \x01(\t\x12\x1d\n\x15primary_platform_type\x18\x64 \x01(\t\"?\n\x16MajorLoginGameSecurity\x12\x0f\n\x07version\x18\x06 \x01(\x05\x12\x14\n\x0chidden_value\x18\x08 \x01(\x04\"\x82\x01\n\rMajorLoginRes\x12\x12\n\naccount_id\x18\x01 \x01(\x04\x12\x0e\n\x06region\x18\x02 \x01(\t\x12\r\n\x05token\x18\x08 \x01(\t\x12\x0b\n\x03url\x18\n \x01(\t\x12\x13\n\x0bserver_time\x18\x15 \x01(\x04\x12\x0e\n\x06\x61\x65s_ak\x18\x16 \x01(\x0c\x12\x0c\n\x04iv_i\x18\x17 \x01(\x0c\"Z\n\x0fGetLoginDataRes\x12\x10\n\x08nickname\x18\x04 \x01(\t\x12\x18\n\x10\x66unctional_addrs\x18\x0e \x01(\t\x12\x1b\n\x13informational_addrs\x18  \x01(\t\"\xe0\x01\n\nStartMatch\x12!\n\x04main\x18\x02 \x01(\x0b\x32\x13.StartMatch.nested1\x1a\xae\x01\n\x07nested1\x12\x30\n\x0bregion_list\x18\x07 \x03(\x0b\x32\x1b.StartMatch.nested1.nested2\x12\x33\n\x0e\x63lient_version\x18\x0c \x01(\x0b\x32\x1b.StartMatch.nested1.nested3\x1a\x19\n\x07nested2\x12\x0e\n\x06region\x18\x03 \x01(\t\x1a!\n\x07nested3\x12\x16\n\x0eremote_version\x18\x08 \x01(\tb\x06proto3')
+-
+-_globals = globals()
+-_builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
+-_builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'thunderFF_pb2', _globals)
+-if not _descriptor._USE_C_DESCRIPTORS:
+-  DESCRIPTOR._loaded_options = None
+-  _globals['_MAJORLOGINREQ']._serialized_start=20
+-  _globals['_MAJORLOGINREQ']._serialized_end=1435
+-  _globals['_MAJORLOGINGAMESECURITY']._serialized_start=1437
+-  _globals['_MAJORLOGINGAMESECURITY']._serialized_end=1500
+-  _globals['_MAJORLOGINRES']._serialized_start=1503
+-  _globals['_MAJORLOGINRES']._serialized_end=1633
+-  _globals['_GETLOGINDATARES']._serialized_start=1635
+-  _globals['_GETLOGINDATARES']._serialized_end=1725
+-  _globals['_STARTMATCH']._serialized_start=1728
+-  _globals['_STARTMATCH']._serialized_end=1952
+-  _globals['_STARTMATCH_NESTED1']._serialized_start=1778
+-  _globals['_STARTMATCH_NESTED1']._serialized_end=1952
+-  _globals['_STARTMATCH_NESTED1_NESTED2']._serialized_start=1892
+-  _globals['_STARTMATCH_NESTED1_NESTED2']._serialized_end=1917
+-  _globals['_STARTMATCH_NESTED1_NESTED3']._serialized_start=1919
+-  _globals['_STARTMATCH_NESTED1_NESTED3']._serialized_end=1952
+-# @@protoc_insertion_point(module_scope)
++"""Backward-compatible import alias; use zx_team_pb2."""
++from zx_team_pb2 import *
+--- a/ZXFF_pb2.py
++++ b/ZXFF_pb2.py
+@@ -1 +1,2 @@
+-from thunderFF_pb2 import *
++"""Backward-compatible import alias; use zx_ff_pb2."""
++from zx_ff_pb2 import *
