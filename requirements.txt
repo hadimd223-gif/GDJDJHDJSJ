@@ -5,3 +5,4 @@ protobuf
 blackboxprotobuf
 colorama
 aiohttp
+google-play-scraper
