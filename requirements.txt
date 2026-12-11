@@ -1,8 +1,10 @@
+aiohttp
+httpx
 requests
-urllib3
 pycryptodome
 protobuf
+protobuf-decoder
 blackboxprotobuf
 colorama
-aiohttp
 google-play-scraper
+urllib3
