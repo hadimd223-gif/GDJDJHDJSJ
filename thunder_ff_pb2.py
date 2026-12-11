@@ -22,7 +22,8 @@ if _builder is not None:
     _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
     _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'thunder_ff_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
-  DESCRIPTOR._loaded_options = None
+    if DESCRIPTOR is not None:
+        DESCRIPTOR._loaded_options = None 
   _globals['_MAJORLOGINREQ']._serialized_start=20
   _globals['_MAJORLOGINREQ']._serialized_end=1435
   _globals['_MAJORLOGINGAMESECURITY']._serialized_start=1437
