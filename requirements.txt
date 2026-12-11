@@ -4,3 +4,4 @@ pycryptodome
 protobuf
 blackboxprotobuf
 colorama
+aiohttp
