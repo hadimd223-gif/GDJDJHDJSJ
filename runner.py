@@ -362,8 +362,14 @@ def start(guild=None):
 
 
 def _purge():
-    for m in ("main", "br_engine", "tricks", "homor_rudp", "message_ids", "zx_reg",
-              "zx_ff_pb2", "zx_team_pb2", "thunder_ff_pb2", "req_clan_pb2", "info_clan_pb2", "jwt_token_manager"):
+    # Clear both canonical snake_case protobuf modules and legacy aliases.
+    # This keeps runner restarts from retaining stale generated module objects.
+    for m in (
+        "main", "br_engine", "tricks", "homor_rudp", "message_ids", "zx_reg",
+        "zx_ff_pb2", "zx_team_pb2", "thunder_ff_pb2", "req_clan_pb2", "info_clan_pb2",
+        "ZXFF_pb2", "ZXTeam_pb2", "thunderFF_pb2", "reqClan_pb2", "infoClan_pb2",
+        "jwt_token_manager",
+    ):
         sys.modules.pop(m, None)
 
 
