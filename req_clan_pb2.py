@@ -4,24 +4,48 @@
 # source: reqClan.proto
 # Protobuf Python Version: 6.30.0
 """Generated protocol buffer code."""
+
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import descriptor_pool as _descriptor_pool
 from google.protobuf import symbol_database as _symbol_database
-from google.protobuf.internal import builder as _builder
+
+try:
+    from google.protobuf.internal import builder as _builder
+except ImportError:
+    _builder = None
+
+try:
+    from google.protobuf import runtime_version as _runtime_version
+except ImportError:
+    _runtime_version = None
+
 # @@protoc_insertion_point(imports)
 
 _sym_db = _symbol_database.Default()
 
-
-
-
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\rreqClan.proto\"\x1c\n\tMyMessage\x12\x0f\n\x07\x66ield_1\x18\x01 \x01(\x03\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(
+    b'\n\rreqClan.proto"\x1c\n\tMyMessage\x12\x0f\n\x07\x66ield_1\x18\x01 \x01(\x03\x62\x06proto3'
+)
 
 _globals = globals()
-_builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
-_builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'req_clan_pb2', _globals)
-if not _descriptor._USE_C_DESCRIPTORS:
-  DESCRIPTOR._loaded_options = None
-  _globals['_MYMESSAGE']._serialized_start=17
-  _globals['_MYMESSAGE']._serialized_end=45
+
+if _builder is not None and DESCRIPTOR is not None:
+    _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
+    _builder.BuildTopDescriptorsAndMessages(
+        DESCRIPTOR,
+        'req_clan_pb2',
+        _globals,
+    )
+
+if (
+    _builder is not None
+    and DESCRIPTOR is not None
+    and not _descriptor._USE_C_DESCRIPTORS
+):
+    DESCRIPTOR._loaded_options = None
+
+    if '_MYMESSAGE' in _globals:
+        _globals['_MYMESSAGE']._serialized_start = 17
+        _globals['_MYMESSAGE']._serialized_end = 45
+
 # @@protoc_insertion_point(module_scope)
