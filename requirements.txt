@@ -2,7 +2,7 @@ aiohttp
 httpx
 requests
 pycryptodome
-protobuf
+protobuf>=5.26.1,<6.0.0
 protobuf-decoder
 blackboxprotobuf
 colorama
